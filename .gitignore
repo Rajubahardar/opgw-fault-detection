@@ -10,3 +10,4 @@ venv/
 *.status
 .DS_Store
 Thumbs.db
+*.zip
