@@ -1,0 +1,12 @@
+*.slxc
+*.autosave
+slprj/
+dataset_out/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.mph.bak
+*.status
+.DS_Store
+Thumbs.db
