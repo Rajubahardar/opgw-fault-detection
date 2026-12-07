@@ -12,6 +12,44 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 
 ---
 
+## System & Pipeline Architecture
+
+```mermaid
+flowchart TD
+    SIM["⚡ 230 kV, 50 Hz, 100 km Line<br/>OPGW_TW_Model.slx (500 kHz)"]
+    SWEEP["🔄 720-Case Parametric Sweep<br/>10 Faults × 6 Dist × 4 Rf × 3 Angles"]
+    PROC["📐 Modal & Wavelet Extraction<br/>Clarke Iα · db4 DWT · 1-Cycle DFT"]
+    DB[("🗄️ 720-Case EMT Dataset<br/>case_0001..0720.mat + metadata.csv")]
+    HUB["🌐 OPGW Optical Fiber Link<br/>0.2 μs Sync · 6-Layer Cable"]
+
+    B1["🎯 Two-End TW Locator<br/>64.17 m MAE · 100% < 300 m"]
+    B2["📊 Impedance Baseline<br/>Takagi: 16.35 km @ 100 Ω"]
+    B3["🤖 AI Fault Classifier<br/>Random Forest: 97.08% Acc"]
+    B4["🔥 COMSOL 6.4 ETM<br/>100 ms SAFE vs 500 ms Yield"]
+
+    SIM --> SWEEP
+    SWEEP --> PROC
+    PROC --> DB
+    DB --> HUB
+    HUB --> B1
+    HUB --> B2
+    HUB --> B3
+    HUB --> B4
+
+    style SIM fill:#2b1a08,stroke:#f59e0b,stroke-width:2px,color:#fef3c7
+    style SWEEP fill:#2b1a08,stroke:#f59e0b,stroke-width:2px,color:#fef3c7
+    style PROC fill:#2b1a08,stroke:#f59e0b,stroke-width:2px,color:#fef3c7
+    style DB fill:#1e1633,stroke:#8b5cf6,stroke-width:2px,color:#ede9fe
+    style HUB fill:#082f36,stroke:#06b6d4,stroke-width:2px,color:#cffafe
+    style B1 fill:#082f36,stroke:#06b6d4,stroke-width:2px,color:#cffafe
+    style B2 fill:#082f36,stroke:#06b6d4,stroke-width:2px,color:#cffafe
+    style B3 fill:#082f36,stroke:#06b6d4,stroke-width:2px,color:#cffafe
+    style B4 fill:#082f36,stroke:#06b6d4,stroke-width:2px,color:#cffafe
+    linkStyle default stroke:#9ca3af,stroke-width:1.5px
+```
+
+---
+
 ## Key Features
 
 - **High-Frequency EMT Simulink Model (`01_simulink_data/OPGW_TW_Model.slx`):** Three-phase 230 kV, 50 Hz, 100 km split distributed-parameter Bergeron line sampled at **500 kHz** (`Ts = 2 µs`), verified at **289,942,317.97 m/s** (`0.9665c`) aerial-mode wave velocity and automated via `parsim` across **720 fault cases** (`10 fault types × 6 distances × 4 fault resistances × 3 inception angles`).
