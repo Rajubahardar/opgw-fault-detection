@@ -99,7 +99,8 @@ public class BuildOPGWModel {
         model.component("comp1").material("mat_al").propertyGroup("def").set("density", "2705[kg/m^3]");
         model.component("comp1").material("mat_al").propertyGroup("def")
              .set("heatcapacity", "900[J/(kg*K)]*(1 + 2.1e-3*dT_C - 1.8e-6*dT_C^2)");
-        model.component("comp1").material("mat_al").propertyGroup("def").set("thermalexpansioncoefficient", "23e-6[1/K]");
+        model.component(\"comp1\").material("mat_al").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
+        model.component(\"comp1\").material("mat_al").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "23e-6[1/K]");
         model.component("comp1").material("mat_al").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
         model.component("comp1").material("mat_al").propertyGroup("Enu").set("youngsmodulus", "69e9[Pa]");
         model.component("comp1").material("mat_al").propertyGroup("Enu").set("poissonsratio", "0.33");
@@ -114,7 +115,8 @@ public class BuildOPGWModel {
         model.component("comp1").material("mat_acs").propertyGroup("def").set("thermalconductivity", "30[W/(m*K)]");
         model.component("comp1").material("mat_acs").propertyGroup("def").set("density", "6590[kg/m^3]");
         model.component("comp1").material("mat_acs").propertyGroup("def").set("heatcapacity", "520[J/(kg*K)]");
-        model.component("comp1").material("mat_acs").propertyGroup("def").set("thermalexpansioncoefficient", "23e-6[1/K]");
+        model.component(\"comp1\").material("mat_acs").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
+        model.component(\"comp1\").material("mat_acs").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "23e-6[1/K]");
         model.component("comp1").material("mat_acs").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
         model.component("comp1").material("mat_acs").propertyGroup("Enu").set("youngsmodulus", "162e9[Pa]");
         model.component("comp1").material("mat_acs").propertyGroup("Enu").set("poissonsratio", "0.30");
@@ -129,7 +131,8 @@ public class BuildOPGWModel {
         model.component("comp1").material("mat_steel").propertyGroup("def").set("thermalconductivity", "16.2[W/(m*K)]");
         model.component("comp1").material("mat_steel").propertyGroup("def").set("density", "7900[kg/m^3]");
         model.component("comp1").material("mat_steel").propertyGroup("def").set("heatcapacity", "500[J/(kg*K)]");
-        model.component("comp1").material("mat_steel").propertyGroup("def").set("thermalexpansioncoefficient", "17e-6[1/K]");
+        model.component(\"comp1\").material("mat_steel").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
+        model.component(\"comp1\").material("mat_steel").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "17e-6[1/K]");
         model.component("comp1").material("mat_steel").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
         model.component("comp1").material("mat_steel").propertyGroup("Enu").set("youngsmodulus", "193e9[Pa]");
         model.component("comp1").material("mat_steel").propertyGroup("Enu").set("poissonsratio", "0.29");
@@ -143,7 +146,8 @@ public class BuildOPGWModel {
         model.component("comp1").material("mat_gel").propertyGroup("def").set("thermalconductivity", "0.18[W/(m*K)]");
         model.component("comp1").material("mat_gel").propertyGroup("def").set("density", "950[kg/m^3]");
         model.component("comp1").material("mat_gel").propertyGroup("def").set("heatcapacity", "2000[J/(kg*K)]");
-        model.component("comp1").material("mat_gel").propertyGroup("def").set("thermalexpansioncoefficient", "100e-6[1/K]");
+        model.component(\"comp1\").material("mat_gel").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
+        model.component(\"comp1\").material("mat_gel").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "100e-6[1/K]");
         model.component("comp1").material("mat_gel").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
         model.component("comp1").material("mat_gel").propertyGroup("Enu").set("youngsmodulus", "0.05e9[Pa]");
         model.component("comp1").material("mat_gel").propertyGroup("Enu").set("poissonsratio", "0.45");
@@ -157,7 +161,8 @@ public class BuildOPGWModel {
         model.component("comp1").material("mat_coat").propertyGroup("def").set("thermalconductivity", "0.20[W/(m*K)]");
         model.component("comp1").material("mat_coat").propertyGroup("def").set("density", "1190[kg/m^3]");
         model.component("comp1").material("mat_coat").propertyGroup("def").set("heatcapacity", "1500[J/(kg*K)]");
-        model.component("comp1").material("mat_coat").propertyGroup("def").set("thermalexpansioncoefficient", "80e-6[1/K]");
+        model.component(\"comp1\").material("mat_coat").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
+        model.component(\"comp1\").material("mat_coat").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "80e-6[1/K]");
         model.component("comp1").material("mat_coat").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
         model.component("comp1").material("mat_coat").propertyGroup("Enu").set("youngsmodulus", "3.0e9[Pa]");
         model.component("comp1").material("mat_coat").propertyGroup("Enu").set("poissonsratio", "0.38");
@@ -171,7 +176,8 @@ public class BuildOPGWModel {
         model.component("comp1").material("mat_fiber").propertyGroup("def").set("thermalconductivity", "1.4[W/(m*K)]");
         model.component("comp1").material("mat_fiber").propertyGroup("def").set("density", "2200[kg/m^3]");
         model.component("comp1").material("mat_fiber").propertyGroup("def").set("heatcapacity", "740[J/(kg*K)]");
-        model.component("comp1").material("mat_fiber").propertyGroup("def").set("thermalexpansioncoefficient", "0.55e-6[1/K]");
+        model.component(\"comp1\").material("mat_fiber").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
+        model.component(\"comp1\").material("mat_fiber").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "0.55e-6[1/K]");
         model.component("comp1").material("mat_fiber").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
         model.component("comp1").material("mat_fiber").propertyGroup("Enu").set("youngsmodulus", "72e9[Pa]");
         model.component("comp1").material("mat_fiber").propertyGroup("Enu").set("poissonsratio", "0.17");
@@ -197,7 +203,7 @@ public class BuildOPGWModel {
         // 7. Physics 3: Solid Mechanics (solid - Generalized Plane Strain + Lorentz Pinch Force)
         model.component("comp1").physics().create("solid", "SolidMechanics", "geom1");
         model.component("comp1").physics("solid").selection().named("sel_opgw");
-        model.component("comp1").physics("solid").prop("d2").set("Strain", "GeneralizedPlaneStrain");
+        model.component("comp1").physics("solid").prop("Type2D").set("Type2D", "GeneralizedPlaneStrain");
         model.component("comp1").physics("solid").create("fix1", "Fixed", 0);
         model.component("comp1").physics("solid").feature("fix1").selection().named("sel_center");
         model.component("comp1").physics("solid").create("bl1", "BodyLoad", 2);
