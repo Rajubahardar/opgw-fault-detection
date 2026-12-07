@@ -3,25 +3,26 @@
 A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utilizing **Optical Ground Wire (OPGW)** telecommunication infrastructure for sub-tower-span two-end traveling-wave fault location, wavelet-based machine learning fault classification, classical impedance benchmarking, and coupled electro-thermo-mechanical cable survival analysis on a **230 kV, 50 Hz, 100 km** transmission line.
 
 [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=Rajubahardar/opgw-fault-detection)
-[![File Exchange](https://img.shields.io/badge/File_Exchange-%23185401_(MATLAB_Central)-D95319?style=flat&logo=mathworks&logoColor=white)](https://www.mathworks.com/matlabcentral/fileexchange/185401-opgw-based-transmission-line-fault-detection-location-multiphysics-framework)
-[![Release](https://img.shields.io/badge/Release-v1.0.0_(Dec_2026)-1B4F72?style=flat)](https://github.com/Rajubahardar/opgw-fault-detection/releases)
-![230 kV Line](https://img.shields.io/badge/230_kV_Line-50_Hz_%7C_100_km_%7C_500_kHz_EMT-2E7D32?style=flat)
+[![File Exchange](https://img.shields.io/badge/File_Exchange-%23185401-D95319?style=flat&logo=mathworks&logoColor=white)](https://www.mathworks.com/matlabcentral/fileexchange/185401-opgw-based-transmission-line-fault-detection-location-multiphysics-framework)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-1B4F72?style=flat)](https://github.com/Rajubahardar/opgw-fault-detection/releases)
+![230 kV Line](https://img.shields.io/badge/230_kV_Line-50_Hz_%C2%B7_100_km_%C2%B7_500_kHz-2E7D32?style=flat)
 
-![OPGW TW + AI](https://img.shields.io/badge/OPGW_TW_%2B_AI-64.17_m_MAE_%7C_97.08%25_RF_Acc-6A1B9A?style=flat)
-![COMSOL 6.4 ETM](https://img.shields.io/badge/COMSOL_6.4_ETM-6--Layer_OPGW_Multiphysics-0E6655?style=flat)
-[![Report](https://img.shields.io/badge/Report-Technical_Study_Report_(.docx)-195C8F?style=flat)](06_presentation_and_refs/OPGW_Technical_Study_Report.docx)
+![OPGW TW + AI](https://img.shields.io/badge/OPGW_TW_%2B_AI-64.2_m_Error_%C2%B7_97.1%25_Acc-6A1B9A?style=flat)
+![COMSOL 6.4](https://img.shields.io/badge/COMSOL_6.4-6--Layer_OPGW_Physics-0E6655?style=flat)
+[![Report](https://img.shields.io/badge/Report-Study_Report_(.docx)-195C8F?style=flat)](06_presentation_and_refs/OPGW_Technical_Study_Report.docx)
 [![License: MIT](https://img.shields.io/badge/License-MIT-D4AC0D?style=flat)](LICENSE)
 
 ---
 
 ## Executive Conclusion (In Plain English)
 
-When a high-voltage transmission line suffers a short-circuit (such as a tree contact or insulator flashover), conventional single-end relays can miscalculate the fault location by **16 to 31 km**, forcing maintenance crews to patrol miles of rugged terrain while blackouts continue.
+When a high-voltage power line breaks or touches a tree, traditional fault-locating devices can miscalculate where the damage happened by **16 to 31 kilometers**—forcing repair crews to walk or drive along miles of hills and rough terrain while blackouts continue.
 
-By utilizing the **Optical Ground Wire (OPGW)** fiber-optic cable already installed on 230 kV transmission towers, this project demonstrates three practical breakthroughs across **720 simulated fault scenarios**:
-1. **Sub-Tower-Span Fault Location (`64.17 m` MAE):** Pinpoints **100%** of faults within a single `300 m` tower span—**>`250×` more accurate** than classical Takagi impedance relays under high-resistance (`100 Ω`) faults—while AI classifies the exact fault type with **97.08% accuracy**.
-2. **Elimination of GPS Clock Vulnerability:** Deterministic optical timing over OPGW fiber (`0.2 µs` jitter) maintains `73.15 m` accuracy, whereas degraded GPS synchronization (`5.0 µs` jitter) causes `818.52 m` multi-tower errors.
-3. **Physical Cable Protection (`100 ms` vs. `500 ms` Clearing):** 3D coupled multiphysics simulation proves that clearing a severe `25 kA` fault within `100 ms` keeps the OPGW mechanically safe (`97.62 MPa < 155.6 MPa` yield limit) and the optical core cool (`20.0 °C`), whereas a `500 ms` backup delay causes permanent aluminum yielding (`393.66 MPa`) before thermal alarms even trigger.
+Instead of relying on slow, error-prone estimates, our project uses the **fiber-optic cable already built into the top wire of modern power towers (called OPGW)** to listen for the electrical shockwave from both ends of the line and pinpoint the trouble spot instantly. Across **720 simulated power-line faults**, we proved three real-world breakthroughs:
+
+1. **Finds the Exact Damaged Tower (64 meters average accuracy):** By timing the fault wave at both ends of the fiber-optic link, our system pinpoints **100% of faults between two neighboring power towers** (300 m apart). That is **more than 250 times more accurate** than traditional grid relays—and our AI model automatically identifies which wire failed with **97% accuracy**.
+2. **Works Even When Satellite (GPS) Clocks Drift:** Traditional synchronized relays depend on GPS satellites, which can drift by a few millionths of a second and throw off fault locations by over **800 meters** (several towers away). Sending the timing signal directly through the power line's own OPGW optical fiber keeps the location locked within a single tower span.
+3. **Protects the Overhead Cable from Permanent Damage:** Using a 3D physics simulation of the actual multi-layer cable under a massive **25,000-amp short-circuit**, we showed that cutting power within **0.1 seconds** (made possible by our fast fault detection) keeps the cable completely safe. If the circuit breaker waits **0.5 seconds**, the intense magnetic forces and heat permanently bend and weaken the outer aluminum armor—even before standard temperature sensors trigger an alarm.
 
 ---
 
