@@ -6,7 +6,6 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 [![File Exchange](https://img.shields.io/badge/File_Exchange-%23185401-D95319?style=flat&logo=mathworks&logoColor=white)](https://www.mathworks.com/matlabcentral/fileexchange/185401-opgw-based-transmission-line-fault-detection-location-multiphysics-framework)
 [![Release](https://img.shields.io/badge/Release-v1.0.0-1B4F72?style=flat)](https://github.com/Rajubahardar/opgw-fault-detection/releases)
 ![230 kV Line](https://img.shields.io/badge/230_kV_Line-50_Hz_%C2%B7_100_km_%C2%B7_500_kHz-2E7D32?style=flat)
-
 ![OPGW TW + AI](https://img.shields.io/badge/OPGW_TW_%2B_AI-64.2_m_Error_%C2%B7_97.1%25_Acc-6A1B9A?style=flat)
 ![COMSOL 6.4](https://img.shields.io/badge/COMSOL_6.4-6--Layer_OPGW_Physics-0E6655?style=flat)
 [![Report](https://img.shields.io/badge/Report-Study_Report_(.docx)-195C8F?style=flat)](06_presentation_and_refs/OPGW_Technical_Study_Report.docx)
