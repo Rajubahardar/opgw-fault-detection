@@ -214,7 +214,7 @@ def build_deck(repo_root: Path, out_pptx: Path) -> None:
     tb_team = s1.shapes.add_textbox(Inches(1.05), Inches(5.65), Inches(11.2), Inches(1.15))
     ttf = tb_team.text_frame
     tp1 = ttf.paragraphs[0]
-    tp1.text = "PROJECT TEAM:  Raju Bahardar (@Rajubahardar)  |  Rabi Jayswal (@RabiJayswal)  |  Rajesh (@Rajesh1318)  |  Sumit Karki (@karkisumit2580legend-code)"
+    tp1.text = "PROJECT TEAM:  Raju Bahardar (@Rajubahardar)  |  Rabi Jayswal (@RabiJayswal)  |  Rajesh (@Rajesh1318)  |  Sumit Karki (@sumitkarki-ee)"
     tp1.font.size = Pt(12.5)
     tp1.font.bold = True
     tp1.font.color.rgb = CHARCOAL
@@ -421,7 +421,7 @@ def build_deck(repo_root: Path, out_pptx: Path) -> None:
         "10-class Random Forest (97.08%) & RBF-SVM (81.81%) classification",
         "AWGN SNR noise & OPGW/GPS timing jitter sweeps"
     ], TEAL_KPI)
-    add_card(s13, 6.83, 4.25, 5.95, 2.55, "Sumit Karki (@karkisumit2580legend-code)", [
+    add_card(s13, 6.83, 4.25, 5.95, 2.55, "Sumit Karki (@sumitkarki-ee)", [
         "06_presentation_and_refs/: IEEE bibliography & literature mapping",
         "Thesis preliminary nomenclature & abbreviations tables",
         "Final defense presentation deck & visual integration"

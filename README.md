@@ -11,7 +11,7 @@ Hybrid protection and diagnostics framework using **Optical Ground Wire (OPGW)**
 | `03_tw_signal_processing/` | `@RabiJayswal` | WBS 3.1, 3.2 | Clarke modal transform, `db4` DWT arrival detection & two-end locator |
 | `04_ml_robustness/` | `@Rajesh1318` | WBS 3.3, 4.2 | Random Forest & RBF-SVM 10-class fault classifier, SNR & jitter sweeps |
 | `05_baseline_benchmark/` | `@Rajubahardar` | WBS 4.1, 4.3 | 720-case Single-End Reactance & Takagi impedance benchmarks |
-| `06_presentation_and_refs/` | `@karkisumit2580legend-code` | WBS 1.2, 4.4 | IEEE bibliography, nomenclature & 15-slide defense deck (`OPGW_Defense_Slides.pptx`) |
+| `06_presentation_and_refs/` | `@sumitkarki-ee` | WBS 1.2, 4.4 | IEEE bibliography, nomenclature & 15-slide defense deck (`OPGW_Defense_Slides.pptx`) |
 | `data_sample/` | `@Rajubahardar` | WBS 2.1 | Tracked 10-case prototype `.mat` dataset + `metadata.csv` |
 | `docs/` | `@Rajubahardar` | WBS 1.2 | Verification figures, execution plan & final report chapters |
 
