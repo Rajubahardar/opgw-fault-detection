@@ -4,12 +4,13 @@ import java.util.Arrays;
 
 /**
  * 6-Layer Coupled Electro-Thermo-Mechanical (ETM) OPGW Model in COMSOL 6.4
- * Reference Geometry & Material Laws:
- *   - Jurado-Perez et al. (2026), MDPI Eng 7, 372 (6-layer OD 20 mm, T-dep sigma/k/cp, Lorentz JxB)
+ * Aligned with:
+ *   - Jurado-Perez et al. (2026), MDPI Eng 7, 372 (6-layer OD 20 mm, T-dep properties, Lorentz JxB)
  *   - Ashfaq et al. (2025), Nature Sci. Rep. 15:21949 (Outer-Al / Inner-Steel hybrid Cable C, IEC 60949)
  *   - Adapted to Nepal 230 kV grid frequency (f0 = 50 Hz), fault levels 5, 15, 25 kA RMS, 0-500 ms.
  */
 public class BuildOPGWModel {
+
     private static void makeBall(Model model, String tag, int dim, String px, String py, String rad) {
         model.component("comp1").selection().create(tag, "Ball");
         model.component("comp1").selection(tag).set("entitydim", dim);
@@ -17,6 +18,25 @@ public class BuildOPGWModel {
         model.component("comp1").selection(tag).set("posy", py);
         model.component("comp1").selection(tag).set("r", rad);
         model.component("comp1").selection(tag).set("condition", "intersects");
+    }
+
+    private static void addMaterial(
+            Model model, String tag, String selName,
+            String sigma, String mur, String k, String rho, String cp,
+            String E, String nu, String alpha) {
+        model.component("comp1").material().create(tag, "Common");
+        model.component("comp1").material(tag).selection().named(selName);
+        model.component("comp1").material(tag).propertyGroup("def").set("electricconductivity", sigma);
+        model.component("comp1").material(tag).propertyGroup("def").set("relpermittivity", "1");
+        model.component("comp1").material(tag).propertyGroup("def").set("relpermeability", mur);
+        model.component("comp1").material(tag).propertyGroup("def").set("thermalconductivity", k);
+        model.component("comp1").material(tag).propertyGroup("def").set("density", rho);
+        model.component("comp1").material(tag).propertyGroup("def").set("heatcapacity", cp);
+        model.component("comp1").material(tag).propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
+        model.component("comp1").material(tag).propertyGroup("Enu").set("youngsmodulus", E);
+        model.component("comp1").material(tag).propertyGroup("Enu").set("poissonsratio", nu);
+        model.component("comp1").material(tag).propertyGroup().create("ThermalExpansion", "Thermal expansion");
+        model.component("comp1").material(tag).propertyGroup("ThermalExpansion").set("thermalexpansioncoefficient", alpha);
     }
 
     public static Model run() {
@@ -34,26 +54,25 @@ public class BuildOPGWModel {
         model.component("comp1").geom().create("geom1", 2);
         model.component("comp1").geom("geom1").lengthUnit("mm");
 
-        // Concentric radii per Jurado-Perez et al. (2026) Fig. 1 (mm)
-        String[] cTags = {"c1", "c2", "c3", "c4", "c5", "c6", "c7"};
         double[] radii = {0.5, 0.8, 1.2, 4.5, 7.5, 10.0, 40.0};
-        for (int i = 0; i < cTags.length; i++) {
-            model.component("comp1").geom("geom1").create(cTags[i], "Circle");
-            model.component("comp1").geom("geom1").feature(cTags[i]).set("r", radii[i]);
+        for (int i = 0; i < radii.length; i++) {
+            String tag = "c" + (i + 1);
+            model.component("comp1").geom("geom1").create(tag, "Circle");
+            model.component("comp1").geom("geom1").feature(tag).set("r", radii[i]);
         }
         model.component("comp1").geom("geom1").create("pt1", "Point");
         model.component("comp1").geom("geom1").feature("pt1").set("p", new double[]{0.0, 0.0});
         model.component("comp1").geom("geom1").run();
 
-        // 3. Coordinate-Based Named Selections (100% immune to domain renumbering)
-        makeBall(model, "sel_fiber",  2, "0.25[mm]",  "0[mm]", "0.05[mm]");
-        makeBall(model, "sel_coat",   2, "0.65[mm]",  "0[mm]", "0.05[mm]");
-        makeBall(model, "sel_gel",    2, "1.00[mm]",  "0[mm]", "0.05[mm]");
-        makeBall(model, "sel_steel",  2, "2.85[mm]",  "0[mm]", "0.10[mm]");
-        makeBall(model, "sel_acs",    2, "6.00[mm]",  "0[mm]", "0.10[mm]");
-        makeBall(model, "sel_al",     2, "8.75[mm]",  "0[mm]", "0.10[mm]");
-        makeBall(model, "sel_air",    2, "25.0[mm]",  "0[mm]", "0.50[mm]");
-        makeBall(model, "sel_center", 0, "0[mm]",     "0[mm]", "0.05[mm]");
+        // 3. Coordinate-Based Named Selections
+        makeBall(model, "sel_fiber",  2, "0.25[mm]", "0[mm]", "0.05[mm]");
+        makeBall(model, "sel_coat",   2, "0.65[mm]", "0[mm]", "0.05[mm]");
+        makeBall(model, "sel_gel",    2, "1.00[mm]", "0[mm]", "0.05[mm]");
+        makeBall(model, "sel_steel",  2, "2.85[mm]", "0[mm]", "0.10[mm]");
+        makeBall(model, "sel_acs",    2, "6.00[mm]", "0[mm]", "0.10[mm]");
+        makeBall(model, "sel_al",     2, "8.75[mm]", "0[mm]", "0.10[mm]");
+        makeBall(model, "sel_air",    2, "25.0[mm]", "0[mm]", "0.50[mm]");
+        makeBall(model, "sel_center", 0, "0[mm]",    "0[mm]", "0.05[mm]");
 
         model.component("comp1").selection().create("sel_metal", "Union");
         model.component("comp1").selection("sel_metal")
@@ -75,114 +94,55 @@ public class BuildOPGWModel {
             + " air:"   + Arrays.toString(model.component("comp1").selection("sel_air").entities(2))
             + " extBnd:"+ Arrays.toString(model.component("comp1").selection("sel_opgw_ext").entities(1)));
 
-        // Temperature rise helper variable dT_C (unitless, degC above 20 degC)
+        // Temperature rise above ambient (unitless degC)
         model.component("comp1").variable().create("var1");
         model.component("comp1").variable("var1").set("dT_C", "max(0, (T - 293.15[K])/1[K])");
 
-        // 4. Materials (Jurado-Perez et al. 2026 Table 1 & Eqs. 1-5)
-        // Surrounding Air
+        // 4. Materials (IEEE 738 / Jurado-Perez et al. 2026 Table 1)
         model.component("comp1").material().create("mat_air", "Common");
         model.component("comp1").material("mat_air").selection().named("sel_air");
         model.component("comp1").material("mat_air").propertyGroup("def").set("electricconductivity", "1[S/m]");
         model.component("comp1").material("mat_air").propertyGroup("def").set("relpermittivity", "1");
         model.component("comp1").material("mat_air").propertyGroup("def").set("relpermeability", "1");
 
-        // Layer 6: Outer Aluminum AA 1350-H19 (Temperature-Dependent sigma, k, cp)
-        model.component("comp1").material().create("mat_al", "Common");
-        model.component("comp1").material("mat_al").selection().named("sel_al");
-        model.component("comp1").material("mat_al").propertyGroup("def")
-             .set("electricconductivity", "3.53e7[S/m]*max(0.15, 1 - 3.8e-3*dT_C - 7.3e-6*dT_C^2)");
-        model.component("comp1").material("mat_al").propertyGroup("def").set("relpermittivity", "1");
-        model.component("comp1").material("mat_al").propertyGroup("def").set("relpermeability", "1");
-        model.component("comp1").material("mat_al").propertyGroup("def")
-             .set("thermalconductivity", "237[W/(m*K)]*max(0.4, 1 - 1.2e-3*dT_C - 2.3e-6*dT_C^2)");
-        model.component("comp1").material("mat_al").propertyGroup("def").set("density", "2705[kg/m^3]");
-        model.component("comp1").material("mat_al").propertyGroup("def")
-             .set("heatcapacity", "900[J/(kg*K)]*(1 + 2.1e-3*dT_C - 1.8e-6*dT_C^2)");
-        model.component(\"comp1\").material("mat_al").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
-        model.component(\"comp1\").material("mat_al").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "23e-6[1/K]");
-        model.component("comp1").material("mat_al").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
-        model.component("comp1").material("mat_al").propertyGroup("Enu").set("youngsmodulus", "69e9[Pa]");
-        model.component("comp1").material("mat_al").propertyGroup("Enu").set("poissonsratio", "0.33");
+        // Layer 6: AA 1350-H19 Aluminum (T-dependent sigma, k, cp)
+        addMaterial(model, "mat_al", "sel_al",
+            "3.53e7[S/m]/(1 + 4.03e-3*dT_C)", "1",
+            "237[W/(m*K)]/(1 + 2.5e-4*dT_C)", "2705[kg/m^3]",
+            "900[J/(kg*K)]*(1 + 4.5e-4*dT_C)",
+            "69e9[Pa]", "0.33", "23e-6[1/K]");
 
         // Layer 5: ACS Wires (Aluminum-Clad Steel, mu_r = 150)
-        model.component("comp1").material().create("mat_acs", "Common");
-        model.component("comp1").material("mat_acs").selection().named("sel_acs");
-        model.component("comp1").material("mat_acs").propertyGroup("def")
-             .set("electricconductivity", "6.67e6[S/m]*max(0.2, 1 - 3.8e-3*dT_C)");
-        model.component("comp1").material("mat_acs").propertyGroup("def").set("relpermittivity", "1");
-        model.component("comp1").material("mat_acs").propertyGroup("def").set("relpermeability", "150");
-        model.component("comp1").material("mat_acs").propertyGroup("def").set("thermalconductivity", "30[W/(m*K)]");
-        model.component("comp1").material("mat_acs").propertyGroup("def").set("density", "6590[kg/m^3]");
-        model.component("comp1").material("mat_acs").propertyGroup("def").set("heatcapacity", "520[J/(kg*K)]");
-        model.component(\"comp1\").material("mat_acs").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
-        model.component(\"comp1\").material("mat_acs").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "23e-6[1/K]");
-        model.component("comp1").material("mat_acs").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
-        model.component("comp1").material("mat_acs").propertyGroup("Enu").set("youngsmodulus", "162e9[Pa]");
-        model.component("comp1").material("mat_acs").propertyGroup("Enu").set("poissonsratio", "0.30");
+        addMaterial(model, "mat_acs", "sel_acs",
+            "6.67e6[S/m]/(1 + 3.8e-3*dT_C)", "150",
+            "30[W/(m*K)]", "6590[kg/m^3]", "520[J/(kg*K)]",
+            "162e9[Pa]", "0.30", "23e-6[1/K]");
 
-        // Layer 4: Stainless Steel Tube AISI 304 (Temperature-Dependent sigma)
-        model.component("comp1").material().create("mat_steel", "Common");
-        model.component("comp1").material("mat_steel").selection().named("sel_steel");
-        model.component("comp1").material("mat_steel").propertyGroup("def")
-             .set("electricconductivity", "1.39e6[S/m]*max(0.15, 1 - 5.0e-3*dT_C - 8.0e-6*dT_C^2)");
-        model.component("comp1").material("mat_steel").propertyGroup("def").set("relpermittivity", "1");
-        model.component("comp1").material("mat_steel").propertyGroup("def").set("relpermeability", "1.02");
-        model.component("comp1").material("mat_steel").propertyGroup("def").set("thermalconductivity", "16.2[W/(m*K)]");
-        model.component("comp1").material("mat_steel").propertyGroup("def").set("density", "7900[kg/m^3]");
-        model.component("comp1").material("mat_steel").propertyGroup("def").set("heatcapacity", "500[J/(kg*K)]");
-        model.component(\"comp1\").material("mat_steel").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
-        model.component(\"comp1\").material("mat_steel").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "17e-6[1/K]");
-        model.component("comp1").material("mat_steel").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
-        model.component("comp1").material("mat_steel").propertyGroup("Enu").set("youngsmodulus", "193e9[Pa]");
-        model.component("comp1").material("mat_steel").propertyGroup("Enu").set("poissonsratio", "0.29");
+        // Layer 4: AISI 304 Stainless Steel Tube
+        addMaterial(model, "mat_steel", "sel_steel",
+            "1.39e6[S/m]/(1 + 1.0e-3*dT_C)", "1.02",
+            "16.2[W/(m*K)]", "7900[kg/m^3]", "500[J/(kg*K)]",
+            "193e9[Pa]", "0.29", "17e-6[1/K]");
 
         // Layer 3: Thixotropic Filling Gel
-        model.component("comp1").material().create("mat_gel", "Common");
-        model.component("comp1").material("mat_gel").selection().named("sel_gel");
-        model.component("comp1").material("mat_gel").propertyGroup("def").set("electricconductivity", "1e-10[S/m]");
-        model.component("comp1").material("mat_gel").propertyGroup("def").set("relpermittivity", "1");
-        model.component("comp1").material("mat_gel").propertyGroup("def").set("relpermeability", "1");
-        model.component("comp1").material("mat_gel").propertyGroup("def").set("thermalconductivity", "0.18[W/(m*K)]");
-        model.component("comp1").material("mat_gel").propertyGroup("def").set("density", "950[kg/m^3]");
-        model.component("comp1").material("mat_gel").propertyGroup("def").set("heatcapacity", "2000[J/(kg*K)]");
-        model.component(\"comp1\").material("mat_gel").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
-        model.component(\"comp1\").material("mat_gel").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "100e-6[1/K]");
-        model.component("comp1").material("mat_gel").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
-        model.component("comp1").material("mat_gel").propertyGroup("Enu").set("youngsmodulus", "0.05e9[Pa]");
-        model.component("comp1").material("mat_gel").propertyGroup("Enu").set("poissonsratio", "0.45");
+        addMaterial(model, "mat_gel", "sel_gel",
+            "1e-10[S/m]", "1",
+            "0.18[W/(m*K)]", "950[kg/m^3]", "2000[J/(kg*K)]",
+            "0.05e9[Pa]", "0.45", "100e-6[1/K]");
 
-        // Layer 2: Polymer Coating (Acrylate/PBT)
-        model.component("comp1").material().create("mat_coat", "Common");
-        model.component("comp1").material("mat_coat").selection().named("sel_coat");
-        model.component("comp1").material("mat_coat").propertyGroup("def").set("electricconductivity", "1e-12[S/m]");
-        model.component("comp1").material("mat_coat").propertyGroup("def").set("relpermittivity", "1");
-        model.component("comp1").material("mat_coat").propertyGroup("def").set("relpermeability", "1");
-        model.component("comp1").material("mat_coat").propertyGroup("def").set("thermalconductivity", "0.20[W/(m*K)]");
-        model.component("comp1").material("mat_coat").propertyGroup("def").set("density", "1190[kg/m^3]");
-        model.component("comp1").material("mat_coat").propertyGroup("def").set("heatcapacity", "1500[J/(kg*K)]");
-        model.component(\"comp1\").material("mat_coat").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
-        model.component(\"comp1\").material("mat_coat").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "80e-6[1/K]");
-        model.component("comp1").material("mat_coat").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
-        model.component("comp1").material("mat_coat").propertyGroup("Enu").set("youngsmodulus", "3.0e9[Pa]");
-        model.component("comp1").material("mat_coat").propertyGroup("Enu").set("poissonsratio", "0.38");
+        // Layer 2: Acrylate/PBT Polymer Coating
+        addMaterial(model, "mat_coat", "sel_coat",
+            "1e-12[S/m]", "1",
+            "0.20[W/(m*K)]", "1190[kg/m^3]", "1500[J/(kg*K)]",
+            "3.0e9[Pa]", "0.38", "80e-6[1/K]");
 
         // Layer 1: Optical Fiber Core (Silica SiO2)
-        model.component("comp1").material().create("mat_fiber", "Common");
-        model.component("comp1").material("mat_fiber").selection().named("sel_fiber");
-        model.component("comp1").material("mat_fiber").propertyGroup("def").set("electricconductivity", "1e-10[S/m]");
-        model.component("comp1").material("mat_fiber").propertyGroup("def").set("relpermittivity", "1");
-        model.component("comp1").material("mat_fiber").propertyGroup("def").set("relpermeability", "1");
-        model.component("comp1").material("mat_fiber").propertyGroup("def").set("thermalconductivity", "1.4[W/(m*K)]");
-        model.component("comp1").material("mat_fiber").propertyGroup("def").set("density", "2200[kg/m^3]");
-        model.component("comp1").material("mat_fiber").propertyGroup("def").set("heatcapacity", "740[J/(kg*K)]");
-        model.component(\"comp1\").material("mat_fiber").propertyGroup().create(\"ThermalExpansion\", \"Thermal expansion\");
-        model.component(\"comp1\").material("mat_fiber").propertyGroup(\"ThermalExpansion\").set(\"thermalexpansioncoefficient\", "0.55e-6[1/K]");
-        model.component("comp1").material("mat_fiber").propertyGroup().create("Enu", "Young's modulus and Poisson's ratio");
-        model.component("comp1").material("mat_fiber").propertyGroup("Enu").set("youngsmodulus", "72e9[Pa]");
-        model.component("comp1").material("mat_fiber").propertyGroup("Enu").set("poissonsratio", "0.17");
+        addMaterial(model, "mat_fiber", "sel_fiber",
+            "1e-10[S/m]", "1",
+            "1.4[W/(m*K)]", "2200[kg/m^3]", "740[J/(kg*K)]",
+            "72e9[Pa]", "0.17", "0.55e-6[1/K]");
 
-        // 5. Physics 1: Magnetic Fields (mf - Non-uniform AC current & skin effect)
+        // 5. Physics 1: Magnetic Fields (Non-uniform AC current & skin effect)
         model.component("comp1").physics().create("mf", "InductionCurrents", "geom1");
         model.component("comp1").physics("mf").create("coil1", "Coil", 2);
         model.component("comp1").physics("mf").feature("coil1").selection().named("sel_metal");
@@ -190,7 +150,7 @@ public class BuildOPGWModel {
         model.component("comp1").physics("mf").feature("coil1").set("CoilExcitation", "Current");
         model.component("comp1").physics("mf").feature("coil1").set("ICoil", "I_fault*sqrt(2)*sin(2*pi*f0*t)");
 
-        // 6. Physics 2: Heat Transfer in Solids (ht - OPGW 6 layers, non-adiabatic convection)
+        // 6. Physics 2: Heat Transfer in Solids (Non-adiabatic convection)
         model.component("comp1").physics().create("ht", "HeatTransfer", "geom1");
         model.component("comp1").physics("ht").selection().named("sel_opgw");
         model.component("comp1").physics("ht").feature("init1").set("Tinit", "T_amb");
@@ -200,7 +160,7 @@ public class BuildOPGWModel {
         model.component("comp1").physics("ht").feature("hf1").set("h", "h_conv");
         model.component("comp1").physics("ht").feature("hf1").set("Text", "T_amb");
 
-        // 7. Physics 3: Solid Mechanics (solid - Generalized Plane Strain + Lorentz Pinch Force)
+        // 7. Physics 3: Solid Mechanics (Generalized Plane Strain + Lorentz Pinch Force)
         model.component("comp1").physics().create("solid", "SolidMechanics", "geom1");
         model.component("comp1").physics("solid").selection().named("sel_opgw");
         model.component("comp1").physics("solid").prop("Type2D").set("Type2D", "GeneralizedPlaneStrain");
@@ -218,12 +178,12 @@ public class BuildOPGWModel {
         model.component("comp1").multiphysics("te1").selection().named("sel_opgw");
         model.component("comp1").multiphysics("te1").set("Tref", "T_amb");
 
-        // 9. Mesh (Normal global size automatically refines thin polymer/gel/fiber layers)
+        // 9. Mesh
         model.component("comp1").mesh().create("mesh1");
         model.component("comp1").mesh("mesh1").autoMeshSize(5);
         model.component("comp1").mesh("mesh1").run();
 
-        // 10. Study: Parametric Sweep (5, 15, 25 kA) over 0-500 ms (captures 100 ms & 500 ms)
+        // 10. Study: Parametric Sweep (5, 15, 25 kA) over 0-500 ms
         model.study().create("std1");
         model.study("std1").create("param", "Parametric");
         model.study("std1").feature("param").set("pname", new String[]{"I_fault"});
