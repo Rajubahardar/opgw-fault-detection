@@ -1,0 +1,6 @@
+study,snr_db,cases,located,sending_peaks,receiving_peaks,features_available,mae_m,p95_m,within_300_pct
+noise,40,10,0,0,0,0,,,0.0
+noise,30,10,0,0,0,0,,,0.0
+noise,25,10,0,0,0,0,,,0.0
+noise,20,10,0,0,0,0,,,0.0
+noise,15,10,0,0,0,0,,,0.0
