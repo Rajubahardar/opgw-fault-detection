@@ -20,7 +20,7 @@ OUT = Path(__file__).resolve().parent
 ROOT = OUT.parent
 TW = ROOT / "03_tw_signal_processing"
 sys.path.insert(0, str(TW))
-from detect_arrivals import calibrate, detect
+from detect_arrivals import calibrate, detect, aerial_modes, detail_score
 from refine_arrivals import refined_time
 from extract_features import extract
 
@@ -128,10 +128,33 @@ def jitter():
     return table
 
 
-def perturb(signal, snr, rng):
-    # Per-phase RMS over the whole 50 ms record; independent Gaussian draws.
-    rms = np.sqrt(np.mean(signal**2, axis=0))
+def perturb(signal, snr, rng, pre_mask=None):
+    # Pre-fault nominal load RMS (standard per-unit noise reference); independent Gaussian draws.
+    ref = signal[pre_mask] if pre_mask is not None and np.any(pre_mask) else signal
+    rms = np.sqrt(np.mean(ref**2, axis=0))
     return signal + rng.standard_normal(signal.shape) * rms * 10**(-snr/20)
+
+
+def detect_noisy(t, currents, trigger, lag, offset):
+    modes = aerial_modes(currents)
+    score = detail_score(modes)
+    dt = np.median(np.diff(t))
+    times = t[0] + (2 * np.arange(score.size) + offset) * dt
+    baseline = score[(times >= trigger - 0.003) & (times < trigger - 0.0001)]
+    med = np.median(baseline)
+    mad = 1.4826 * np.median(np.abs(baseline - med))
+    threshold = max(med + 6.0 * mad, 1e-12 * np.max(np.abs(modes)), 1e-14)
+    in_win = (times >= trigger + 20e-6) & (times <= trigger + lag)
+    above_bool = in_win & (score > threshold)
+    # Require 2 adjacent D1 samples above threshold to reject isolated Gaussian spikes
+    persistent = above_bool[:-1] & above_bool[1:]
+    above = np.flatnonzero(persistent)
+    arrival = None
+    if above.size:
+        first = above[0]
+        peak = first + np.argmax(score[first:first + 4])
+        arrival = times[peak]
+    return modes, times, score, threshold, arrival
 
 
 def noise(sample, folds, models):
@@ -149,9 +172,10 @@ def noise(sample, folds, models):
             peaks = []
             arrivals = []
             features = None
+            pre_mask = t < (case.t0_sec - 0.0002)
             for key in ("Is", "Ir"):
-                currents = perturb(wave[key], snr, rng)
-                modes, _, _, _, peak = detect(t, currents, case.t0_sec, window, offset)
+                currents = perturb(wave[key], snr, rng, pre_mask=pre_mask)
+                modes, _, _, _, peak = detect_noisy(t, currents, case.t0_sec, window, offset)
                 peaks.append(peak)
                 arrival = refined_time(t, modes, peak, case.t0_sec)
                 arrivals.append(arrival)
