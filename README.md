@@ -14,11 +14,11 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 
 ## Key Features
 
-- **High-Frequency EMT Simulink Model (`01_simulink_data/OPGW_TW_Model.slx`):** Three-phase 230 kV, 50 Hz, 100 km split distributed-parameter Bergeron line sampled at **500 kHz** ($T_s = 2\,\mu\text{s}$), verified at **289,942,317.97 m/s** ($0.9665c$) aerial-mode wave velocity and automated via `parsim` across **720 fault cases** ($10\text{ fault types} \times 6\text{ distances} \times 4\text{ fault resistances} \times 3\text{ inception angles}$).
-- **Two-End Traveling-Wave Fault Location (`03_tw_signal_processing/`):** Clarke modal decoupling ($I_\alpha$) paired with `db4` Discrete Wavelet Transform (DWT) wavefront arrival detection, achieving **64.17 m Mean Absolute Error** across all 720 cases (**100.0%** located within a single 300 m transmission tower span).
-- **Classical Single-End Impedance Benchmark (`05_baseline_benchmark/`):** Full 720-case evaluation of Simple Reactance and Takagi phasor algorithms across $R_f \in \{0.1, 10, 50, 100\}\,\Omega$, proving **>250× accuracy improvement** by OPGW traveling-wave protection at $R_f = 100\,\Omega$.
+- **High-Frequency EMT Simulink Model (`01_simulink_data/OPGW_TW_Model.slx`):** Three-phase 230 kV, 50 Hz, 100 km split distributed-parameter Bergeron line sampled at **500 kHz** (`Ts = 2 µs`), verified at **289,942,317.97 m/s** (`0.9665c`) aerial-mode wave velocity and automated via `parsim` across **720 fault cases** (`10 fault types × 6 distances × 4 fault resistances × 3 inception angles`).
+- **Two-End Traveling-Wave Fault Location (`03_tw_signal_processing/`):** Clarke modal decoupling (`I_alpha`) paired with `db4` Discrete Wavelet Transform (DWT) wavefront arrival detection, achieving **64.17 m Mean Absolute Error** across all 720 cases (**100.0%** located within a single 300 m transmission tower span).
+- **Classical Single-End Impedance Benchmark (`05_baseline_benchmark/`):** Full 720-case evaluation of Simple Reactance and Takagi phasor algorithms across `Rf = 0.1, 10, 50, 100 Ω`, proving **>250× accuracy improvement** by OPGW traveling-wave protection at `Rf = 100 Ω`.
 - **AI Fault Classification & Sync Robustness (`04_ml_robustness/`):** 10-class Random Forest (**97.08% accuracy**, Macro-F1 = 0.9705) and RBF-SVM (**81.81% accuracy**) classifiers benchmarked across AWGN noise (`40–15 dB` SNR) and OPGW optical vs. degraded GPS timing jitter (`0.0–5.0 µs`).
-- **6-Layer OPGW Multiphysics Integrity (`02_comsol_opgw/`):** Bidirectional COMSOL 6.4 Electro-Thermo-Mechanical (`mf -> ht -> solid`) transient analysis under `5–25 kA` fault surges (`100 ms` primary vs. `500 ms` backup clearing), quantifying temperature-dependent aluminum yield failure ($393.66\text{ MPa} > 115.2\text{ MPa}$) and 1550 nm FBG fiber strain response.
+- **6-Layer OPGW Multiphysics Integrity (`02_comsol_opgw/`):** Bidirectional COMSOL 6.4 Electro-Thermo-Mechanical (`mf -> ht -> solid`) transient analysis under `5–25 kA` fault surges (`100 ms` primary vs. `500 ms` backup clearing), quantifying temperature-dependent aluminum yield failure (`393.66 MPa > 115.2 MPa`) and 1550 nm FBG fiber strain response.
 - **Complete Thesis & Defense Suite (`06_presentation_and_refs/` & `docs/`):** Strict IEEE bibliography, nomenclature, 15-slide defense presentation (`OPGW_Defense_Slides.pptx`), and 300-DPI publication figures.
 
 ---
@@ -29,15 +29,15 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 
 | Metric | Value |
 | :--- | :--- |
-| **Transmission Line Base** | 230 kV, 50 Hz, 100 km ($R_1 = 0.01273\,\Omega/\text{km}$, $L_1 = 0.9337\text{ mH/km}$, $C_1 = 12.74\text{ nF/km}$) |
-| **EMT Sampling & Velocity** | $f_s = 500\text{ kHz}$ ($T_s = 2\,\mu\text{s}$) \| $v = 289{,}942{,}317.97\text{ m/s}$ ($0.9665c$) |
-| **Dataset Coverage** | 720 cases: 10 fault types (`AG`–`ABC`) $\times$ 6 distances (`10–85 km`) $\times$ 4 $R_f$ (`0.1–100 Ω`) $\times$ 3 angles (`0°, 45°, 90°`) |
-| **Two-End OPGW TW Error** | **64.17 m MAE** \| **147.98 m P95** \| **100.0%** within 300 m tower span ($\sigma_t = 0\,\mu\text{s}$) |
+| **Transmission Line Base** | 230 kV, 50 Hz, 100 km (`R1 = 0.01273 Ω/km`, `L1 = 0.9337 mH/km`, `C1 = 12.74 nF/km`) |
+| **EMT Sampling & Velocity** | `fs = 500 kHz` (`Ts = 2 µs`) \| `v = 289,942,317.97 m/s` (`0.9665c`) |
+| **Dataset Coverage** | 720 cases: 10 fault types (`AG–ABC`) × 6 distances (`10–85 km`) × 4 `Rf` (`0.1–100 Ω`) × 3 angles (`0°, 45°, 90°`) |
+| **Two-End OPGW TW Error** | **64.17 m MAE** \| **147.98 m P95** \| **100.0%** within 300 m tower span (`σ_t = 0 µs`) |
 | **10-Class Fault Classification** | **Random Forest: 97.08%** (Macro-F1: 0.9705) \| **RBF-SVM: 81.81%** (Macro-F1: 0.8169) |
 
-### 2. Fault Location Error vs. Fault Resistance ($R_f = 0.1\,\Omega \to 100\,\Omega$, All 720 Cases)
+### 2. Fault Location Error vs. Fault Resistance (`Rf = 0.1 Ω → 100 Ω`, All 720 Cases)
 
-| Fault Resistance ($R_f$) | Simple Reactance Mean Error | Takagi Method Mean Error | Two-End OPGW TW MAE | Gain vs. Takagi |
+| Fault Resistance (`Rf`) | Simple Reactance Mean Error | Takagi Method Mean Error | Two-End OPGW TW MAE | Gain vs. Takagi |
 | :---: | :---: | :---: | :---: | :---: |
 | **0.1 Ω** | 2.835 km | 2.729 km | **0.064 km (64.2 m)** | **42.5×** |
 | **10 Ω** | 5.914 km | 4.182 km | **0.064 km (64.2 m)** | **65.1×** |
@@ -46,7 +46,7 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 
 ### 3. Synchronization Timing Jitter Sweep (OPGW Optical Sync vs. Degraded GPS, 720 × 200 Runs)
 
-| Sync Jitter ($\sigma_t$) | Sync Regime | Location MAE | P95 Error | Within 300 m Span | Protection Status |
+| Sync Jitter (`σ_t`) | Sync Regime | Location MAE | P95 Error | Within 300 m Span | Protection Status |
 | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0.0 µs** | Ideal Reference | 64.17 m | 147.98 m | **100.00%** | OPTIMAL |
 | **0.2 µs** | **OPGW Optical Fiber Sync** | **73.15 m** | **172.79 m** | **100.00%** | **SUB-SPAN LOCK** |
@@ -57,7 +57,7 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 
 ### 4. COMSOL 6.4 Coupled OPGW Electro-Thermo-Mechanical Fault Surge Summary
 
-| Clearing Window | Fault Current ($I_{\text{rms}}$) | Outer Al Peak Temp | Fiber Core Temp | Peak von Mises Stress | Al Yield Limit $S_y(T)$ | Axial Fiber Strain | 1550 nm FBG Shift | Integrity Status |
+| Clearing Window | Fault Current (`I_rms`) | Outer Al Peak Temp | Fiber Core Temp | Peak von Mises Stress | Al Yield Limit `Sy(T)` | Axial Fiber Strain | 1550 nm FBG Shift | Integrity Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **100 ms (Primary)** | 5 kA | 21.09 °C | 20.00 °C | 3.74 MPa | 165.0 MPa | 9.9 µε | 0.012 nm | **SAFE** |
 | **100 ms (Primary)** | 15 kA | 30.02 °C | 20.00 °C | 34.27 MPa | 163.0 MPa | 91.1 µε | 0.109 nm | **SAFE** |
@@ -70,19 +70,19 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 
 ## Exported Figures
 
-### 01 — Simulink 500 kHz EMT Wavefront Verification (35.00 km AG Fault, 77.0 m Error)
-![Simulink Wavefront Verification](docs/wavefront_verification_35km.png)
-
 ### 02 — Classical Single-End Impedance Error Degradation Across Fault Resistance (0.1–100 Ω)
-![Classical Impedance Degradation](05_baseline_benchmark/figures/baseline_rf_degradation.png)
+![Classical Impedance Degradation](05_baseline_benchmark/baseline_rf_degradation.png)
 
 ### 03 — Two-End OPGW Traveling-Wave vs. Single-End Takagi & Reactance Location Error
 ![TW vs Impedance Comparison](05_baseline_benchmark/figures/fig3_tw_vs_impedance_rf.png)
 
 ### 04 — Synchronization Timing Jitter Sensitivity (OPGW Optical Sync vs. GPS)
-![Timing Jitter Performance](04_ml_robustness/jitter_performance.png)
+![Timing Jitter Performance](04_ml_robustness/timing_jitter.png)
 
-### 05 — COMSOL 6.4 6-Layer OPGW Transient Temperature, von Mises Yield Stress & Fiber Strain
+### 05 — AWGN Noise Sensitivity Sweep Across SNR (40 dB to 15 dB)
+![AWGN Noise Performance](04_ml_robustness/noise_performance.png)
+
+### 06 — COMSOL 6.4 6-Layer OPGW Transient Temperature, von Mises Yield Stress & Fiber Strain
 ![COMSOL OPGW Multiphysics](02_comsol_opgw/fig5_opgw_thermal_strain.png)
 
 ---
@@ -91,17 +91,17 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 
 ```text
 opgw-fault-detection/
-├── 01_simulink_data/          # @Rajubahardar — 230 kV Simulink EMT model & 720-case parsim sweep
+├── 01_simulink_data/          # @Rajubahardar  — 230 kV Simulink EMT model & 720-case parsim sweep
 │   ├── OPGW_TW_Model.slx
 │   ├── verify_and_sample.m
 │   └── generate_dataset_parsim.m
-├── 02_comsol_opgw/            # @Rajubahardar — COMSOL 6.4 6-layer OPGW ETM scripts, CSVs & Fig. 5
-├── 03_tw_signal_processing/   # @RabiJayswal  — Clarke modal transform, db4 DWT & two-end TW locator
-├── 04_ml_robustness/          # @Rajesh1318   — RF/SVM 10-class fault classifier, AWGN & jitter sweeps
-├── 05_baseline_benchmark/     # @Rajubahardar — 720-case Reactance & Takagi impedance benchmarks
+├── 02_comsol_opgw/            # @Rajubahardar  — COMSOL 6.4 6-layer OPGW ETM scripts, CSVs & Fig. 5
+├── 03_tw_signal_processing/   # @RabiJayswal   — Clarke modal transform, db4 DWT & two-end TW locator
+├── 04_ml_robustness/          # @Rajesh1318    — RF/SVM 10-class fault classifier, AWGN & jitter sweeps
+├── 05_baseline_benchmark/     # @Rajubahardar  — 720-case Reactance & Takagi impedance benchmarks
 ├── 06_presentation_and_refs/  # @sumitkarki-ee — IEEE references, nomenclature & 15-slide defense deck
-├── data_sample/               # @Rajubahardar — Tracked 10-case prototype .mat dataset & metadata.csv
-├── docs/                      # @Rajubahardar — Verification plots, execution plan & final report
+├── data_sample/               # @Rajubahardar  — Tracked 10-case prototype .mat dataset & metadata.csv
+├── docs/                      # @Rajubahardar  — Verification plots, execution plan & final report
 ├── .github/CODEOWNERS         # Automated module code ownership rules
 ├── LICENSE                    # MIT License
 ├── README.md                  # Project overview, benchmarks & quick start
