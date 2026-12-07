@@ -10,6 +10,7 @@ import numpy as np
 import pywt
 import pandas as pd
 from scipy.io import loadmat
+from scipy.signal import find_peaks
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay, accuracy_score, f1_score
 from sklearn.model_selection import StratifiedGroupKFold
@@ -168,24 +169,27 @@ def swt_scores(t, currents, trigger, lag):
 
 def detect_swt_level(t0_seg, dt, n_raw, score, trigger, lag, offset_lvl, lvl, modes_max):
     times = t0_seg + (np.arange(n_raw) + offset_lvl) * dt
-    baseline = score[(times >= trigger - 0.0032) & (times <= trigger - 0.0004)]
+    baseline = score[(times >= trigger - 0.0032) & (times <= trigger - 0.0003)]
     if baseline.size < 20:
         return None
-    med = float(np.median(baseline))
-    mad = float(1.4826 * np.median(np.abs(baseline - med)))
-    threshold = max(med + 6.5 * mad, 1e-12 * modes_max, 1e-14)
+    b_max = float(np.max(baseline))
     in_win = (times >= trigger + 20e-6) & (times <= trigger + lag)
-    above_bool = in_win & (score > threshold)
-    # Require 3 consecutive undecimated samples (6 us) above threshold to reject AWGN spikes
-    persistent = above_bool[:-2] & above_bool[1:-1] & above_bool[2:]
-    above = np.flatnonzero(persistent)
-    if not above.size:
+    win_scores = score[in_win]
+    win_times = times[in_win]
+    if win_scores.size == 0:
         return None
-    first = int(above[0])
-    span = min((2 ** lvl) * 4, score.size - first)
-    peak = first + int(np.argmax(score[first:first + span]))
-    return float(times[peak])
-
+    w_max = float(np.max(win_scores))
+    noise_floor = max(1.55 * b_max, 1e-12 * modes_max, 1e-14)
+    if w_max <= noise_floor:
+        return None
+    # Require >= 25% of window peak so tiny pre-arrival noise ripples never pre-trigger,
+    # while still catching the FIRST incident wavefront (not later reflections)
+    prom_thresh = max(noise_floor, 0.25 * w_max)
+    peaks, _ = find_peaks(win_scores, height=prom_thresh, distance=max(2, 2 ** lvl))
+    if peaks.size:
+        return float(win_times[int(peaks[0])])
+    above = np.flatnonzero(win_scores >= prom_thresh)
+    return float(win_times[int(above[0])]) if above.size else None
 
 def noise(sample, folds, models):
     data = ROOT / ("data_sample" if sample else "dataset_out")
