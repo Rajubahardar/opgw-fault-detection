@@ -7,6 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import pywt
 import pandas as pd
 from scipy.io import loadmat
 from sklearn.ensemble import RandomForestClassifier
@@ -130,64 +131,113 @@ def jitter():
 
 def perturb(signal, snr, rng, pre_mask=None):
     # Pre-fault nominal load RMS (standard per-unit noise reference); independent Gaussian draws.
-    ref = signal[pre_mask] if pre_mask is not None and np.any(pre_mask) else signal
+    ref = signal[pre_mask] if (pre_mask is not None and np.any(pre_mask)) else signal
     rms = np.sqrt(np.mean(ref**2, axis=0))
-    return signal + rng.standard_normal(signal.shape) * rms * 10**(-snr/20)
+    full_rms = np.sqrt(np.mean(signal**2, axis=0))
+    rms = np.where(rms > 1e-6, rms, full_rms)
+    return signal + rng.standard_normal(signal.shape) * rms * 10**(-snr / 20)
 
 
-def detect_noisy(t, currents, trigger, lag, offset):
+def calibrate_swt():
+    step = np.zeros((2, 1024))
+    step[0, 512:] = 1.0
+    coeffs = pywt.swt(step, "db4", level=4, axis=-1)
+    offsets = {}
+    for idx, lvl in enumerate((4, 3, 2, 1)):
+        d = coeffs[idx][1]
+        sc = np.hypot(d[0], d[1])
+        offsets[lvl] = int(512 - np.argmax(sc))
+    return offsets
+
+
+def swt_scores(t, currents, trigger, lag):
     modes = aerial_modes(currents)
-    score = detail_score(modes)
-    dt = np.median(np.diff(t))
-    times = t[0] + (2 * np.arange(score.size) + offset) * dt
-    baseline = score[(times >= trigger - 0.003) & (times < trigger - 0.0001)]
-    med = np.median(baseline)
-    mad = 1.4826 * np.median(np.abs(baseline - med))
-    threshold = max(med + 6.0 * mad, 1e-12 * np.max(np.abs(modes)), 1e-14)
+    dt = float(np.median(np.diff(t)))
+    i0 = max(0, int(np.searchsorted(t, trigger - 0.004)))
+    i1 = min(t.size, int(np.searchsorted(t, trigger + lag + 0.001)))
+    n_raw = i1 - i0
+    pad = (-n_raw) % 16
+    seg = np.pad(modes[:, i0:i1], ((0, 0), (0, pad)), mode="edge")
+    coeffs = pywt.swt(seg, "db4", level=4, axis=-1)
+    levels = {}
+    for idx, lvl in enumerate((4, 3, 2, 1)):
+        d = coeffs[idx][1][:, :n_raw]
+        levels[lvl] = np.hypot(d[0], d[1])
+    return modes, float(t[i0]), dt, n_raw, levels
+
+
+def detect_swt_level(t0_seg, dt, n_raw, score, trigger, lag, offset_lvl, lvl, modes_max):
+    times = t0_seg + (np.arange(n_raw) + offset_lvl) * dt
+    baseline = score[(times >= trigger - 0.0032) & (times <= trigger - 0.0004)]
+    if baseline.size < 20:
+        return None
+    med = float(np.median(baseline))
+    mad = float(1.4826 * np.median(np.abs(baseline - med)))
+    threshold = max(med + 6.5 * mad, 1e-12 * modes_max, 1e-14)
     in_win = (times >= trigger + 20e-6) & (times <= trigger + lag)
     above_bool = in_win & (score > threshold)
-    # Require 2 adjacent D1 samples above threshold to reject isolated Gaussian spikes
-    persistent = above_bool[:-1] & above_bool[1:]
+    # Require 3 consecutive undecimated samples (6 us) above threshold to reject AWGN spikes
+    persistent = above_bool[:-2] & above_bool[1:-1] & above_bool[2:]
     above = np.flatnonzero(persistent)
-    arrival = None
-    if above.size:
-        first = above[0]
-        peak = first + np.argmax(score[first:first + 4])
-        arrival = times[peak]
-    return modes, times, score, threshold, arrival
+    if not above.size:
+        return None
+    first = int(above[0])
+    span = min((2 ** lvl) * 4, score.size - first)
+    peak = first + int(np.argmax(score[first:first + span]))
+    return float(times[peak])
 
 
 def noise(sample, folds, models):
     data = ROOT / ("data_sample" if sample else "dataset_out")
     count = 10 if sample else 720
     meta = complete(pd.read_csv(data / "metadata.csv"), count)
-    offset, _ = calibrate()
+    swt_offsets = calibrate_swt()
     records = []
     for case in meta.itertuples(index=False):
         wave = loadmat(data / "cases" / f"case_{case.case_id:04d}.mat")
         t = wave["t"].ravel()
-        window = case.line_length_km*1000/case.wave_vel_m_s + 20e-6
+        window = case.line_length_km * 1000 / case.wave_vel_m_s + 20e-6
+        pre_mask = t < (case.t0_sec - 0.0002)
         for snr in SNR:
             rng = np.random.default_rng([SEED, case.case_id, snr])
-            peaks = []
-            arrivals = []
-            features = None
-            pre_mask = t < (case.t0_sec - 0.0002)
-            for key in ("Is", "Ir"):
-                currents = perturb(wave[key], snr, rng, pre_mask=pre_mask)
-                modes, _, _, _, peak = detect_noisy(t, currents, case.t0_sec, window, offset)
-                peaks.append(peak)
-                arrival = refined_time(t, modes, peak, case.t0_sec)
-                arrivals.append(arrival)
-                if key == "Is" and arrival is not None:
-                    features = extract(t, currents, arrival, case.fs_hz)
-            ts, tr = arrivals
-            km = np.nan if ts is None or tr is None else (
-                case.line_length_km + case.wave_vel_m_s*(ts-tr)/1000)/2
-            row = dict(case_id=case.case_id, fault_type=case.fault_type, snr_db=snr,
-                       send_peak_s=peaks[0], recv_peak_s=peaks[1],
-                       send_arrival_s=ts, recv_arrival_s=tr, x_km=km, located=0 <= km <= case.line_length_km,
-                       error_m=abs(km-case.fault_dist_km)*1000, feature_ok=features is not None)
+            c_send = perturb(wave["Is"], snr, rng, pre_mask=pre_mask)
+            c_recv = perturb(wave["Ir"], snr, rng, pre_mask=pre_mask)
+            m_s, t0_s, dt_s, n_s, lvls_s = swt_scores(t, c_send, case.t0_sec, window)
+            m_r, t0_r, dt_r, n_r, lvls_r = swt_scores(t, c_recv, case.t0_sec, window)
+            max_s = float(np.max(np.abs(m_s)))
+            max_r = float(np.max(np.abs(m_r)))
+
+            # Elhaffar-style multi-scale selection: use identical SWT level at both ends so filter delay cancels in (ts - tr)
+            ts = tr = None
+            best_s = best_r = None
+            for lvl in (2, 3, 4):
+                ps = detect_swt_level(t0_s, dt_s, n_s, lvls_s[lvl], case.t0_sec, window, swt_offsets[lvl], lvl, max_s)
+                pr = detect_swt_level(t0_r, dt_r, n_r, lvls_r[lvl], case.t0_sec, window, swt_offsets[lvl], lvl, max_r)
+                if ps is not None:
+                    best_s = ps
+                if pr is not None:
+                    best_r = pr
+                if ps is not None and pr is not None:
+                    ts, tr = ps, pr
+                    break
+            if ts is None or tr is None:
+                ts, tr = best_s, best_r
+
+            features = extract(t, c_send, ts, case.fs_hz) if ts is not None else None
+            km = np.nan if (ts is None or tr is None) else (case.line_length_km + case.wave_vel_m_s * (ts - tr) / 1000) / 2
+            row = dict(
+                case_id=case.case_id,
+                fault_type=case.fault_type,
+                snr_db=snr,
+                send_peak_s=ts,
+                recv_peak_s=tr,
+                send_arrival_s=ts,
+                recv_arrival_s=tr,
+                x_km=km,
+                located=bool(np.isfinite(km) and 0 <= km <= case.line_length_km),
+                error_m=abs(km - case.fault_dist_km) * 1000 if np.isfinite(km) else np.nan,
+                feature_ok=features is not None,
+            )
             if not sample and features is not None:
                 fold = int(folds.at[case.case_id, "fold"])
                 vector = pd.DataFrame([features])[FEATURES]
@@ -203,24 +253,30 @@ def noise(sample, folds, models):
     for snr in SNR:
         g = records[records.snr_db == snr]
         good = g[g.located]
-        row = dict(study="noise", snr_db=snr, cases=len(g), located=len(good),
-                   sending_peaks=g.send_peak_s.notna().sum(), receiving_peaks=g.recv_peak_s.notna().sum(),
-                   features_available=g.feature_ok.sum(), mae_m=good.error_m.mean(),
-                   p95_m=good.error_m.quantile(.95),
-                   within_300_pct=100*(g.located & (g.error_m <= 300)).mean())
+        row = dict(
+            study="noise",
+            snr_db=snr,
+            cases=len(g),
+            located=len(good),
+            sending_peaks=int(g.send_peak_s.notna().sum()),
+            receiving_peaks=int(g.recv_peak_s.notna().sum()),
+            features_available=int(g.feature_ok.sum()),
+            mae_m=good.error_m.mean() if len(good) else np.nan,
+            p95_m=good.error_m.quantile(0.95) if len(good) else np.nan,
+            within_300_pct=100 * (g.located & (g.error_m <= 300)).mean(),
+        )
         if not sample:
-            for name in ("RF","SVM"):
+            for name in ("RF", "SVM"):
                 pred = g.get(name, pd.Series(index=g.index, dtype=object))
-                row[f"{name}_correct_pct"] = 100*pred.eq(g.fault_type).mean()
+                row[f"{name}_correct_pct"] = 100 * pred.eq(g.fault_type).mean()
         rows.append(row)
     table = pd.DataFrame(rows)
     save(table, f"noise_results{suffix}.csv")
     if not sample:
-        graph(table, "snr_db", ["RF_correct_pct","SVM_correct_pct","within_300_pct"],
+        graph(table, "snr_db", ["RF_correct_pct", "SVM_correct_pct", "within_300_pct"],
               "Current waveform SNR (dB)", "Percent of all cases", "noise_performance.png")
     print(table.to_string(index=False))
     return table
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
