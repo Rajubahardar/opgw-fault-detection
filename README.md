@@ -8,6 +8,7 @@ A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utiliz
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dataset](https://img.shields.io/badge/EMT_Dataset-720_Cases_(500_kHz)-2E7D32)](https://drive.google.com/file/d/17GiDjm6oHi0hy5-v87r6iFeI0iCvW-Mt/view?usp=sharing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![File Exchange](https://img.shields.io/badge/File_Exchange-185401-0076A8?logo=mathworks&logoColor=white)](https://www.mathworks.com/matlabcentral/fileexchange/185401-opgw-based-transmission-line-fault-detection-location-multiphysics-framework)
 [![Open in MATLAB Online](https://img.shields.io/badge/Open_in-MATLAB_Online-orange?logo=mathworks)](https://matlab.mathworks.com/open/github/v1?repo=Rajubahardar/opgw-fault-detection)
 
 ---
