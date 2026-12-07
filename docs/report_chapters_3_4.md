@@ -1,3 +1,5 @@
+**Project Team:** Raju Bahardar, Rabi Jayswal, Rajesh, Sumit Karki
+
 # Final Project Report Draft — Chapters 3 & 4
 
 ## Chapter 3: System Architecture & Simulation Methodology
