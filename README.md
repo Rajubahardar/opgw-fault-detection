@@ -2,14 +2,15 @@
 
 A reproducible MATLAB/Simulink, Python, and COMSOL Multiphysics framework utilizing **Optical Ground Wire (OPGW)** telecommunication infrastructure for sub-tower-span two-end traveling-wave fault location, wavelet-based machine learning fault classification, classical impedance benchmarking, and coupled electro-thermo-mechanical cable survival analysis on a **230 kV, 50 Hz, 100 km** transmission line.
 
-[![MATLAB](https://img.shields.io/badge/MATLAB-R2024b-0076A8?logo=mathworks&logoColor=white)](https://www.mathworks.com/products/matlab.html)
-[![Simulink](https://img.shields.io/badge/Simulink-Specialized_Power_Systems-D95319?logo=mathworks&logoColor=white)](https://www.mathworks.com/products/simulink.html)
-[![COMSOL](https://img.shields.io/badge/COMSOL_Multiphysics-6.4_ETM-1B4F72)](https://www.comsol.com/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Dataset](https://img.shields.io/badge/EMT_Dataset-720_Cases_(500_kHz)-2E7D32)](https://drive.google.com/file/d/17GiDjm6oHi0hy5-v87r6iFeI0iCvW-Mt/view?usp=sharing)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![File Exchange](https://img.shields.io/badge/File_Exchange-185401-0076A8?logo=mathworks&logoColor=white)](https://www.mathworks.com/matlabcentral/fileexchange/185401-opgw-based-transmission-line-fault-detection-location-multiphysics-framework)
-[![Open in MATLAB Online](https://img.shields.io/badge/Open_in-MATLAB_Online-orange?logo=mathworks)](https://matlab.mathworks.com/open/github/v1?repo=Rajubahardar/opgw-fault-detection)
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=Rajubahardar/opgw-fault-detection)
+[![File Exchange](https://img.shields.io/badge/File_Exchange-%23185401_(MATLAB_Central)-D95319?style=flat&logo=mathworks&logoColor=white)](https://www.mathworks.com/matlabcentral/fileexchange/185401-opgw-based-transmission-line-fault-detection-location-multiphysics-framework)
+[![Release](https://img.shields.io/badge/Release-v1.0.0_(Dec_2026)-1B4F72?style=flat)](https://github.com/Rajubahardar/opgw-fault-detection/releases)
+![230 kV Line](https://img.shields.io/badge/230_kV_Line-50_Hz_%7C_100_km_%7C_500_kHz_EMT-2E7D32?style=flat)
+
+![OPGW TW + AI](https://img.shields.io/badge/OPGW_TW_%2B_AI-64.17_m_MAE_%7C_97.08%25_RF_Acc-6A1B9A?style=flat)
+![COMSOL 6.4 ETM](https://img.shields.io/badge/COMSOL_6.4_ETM-6--Layer_OPGW_Multiphysics-0E6655?style=flat)
+[![Report](https://img.shields.io/badge/Report-Technical_Study_Report_(.docx)-195C8F?style=flat)](06_presentation_and_refs/OPGW_Technical_Study_Report.docx)
+[![License: MIT](https://img.shields.io/badge/License-MIT-D4AC0D?style=flat)](LICENSE)
 
 ---
 
